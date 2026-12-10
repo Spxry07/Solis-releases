@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Scratchpad",
+  "html": "<style>\n  * { box-sizing: border-box; }\n  body { height: 100vh; padding: 6px; }\n  textarea { width: 100%; height: 100%; resize: none; font: inherit; color: var(--foreground); background: transparent; border: 0; outline: none; padding: 4px; }\n</style>\n<textarea id=\"t\" placeholder=\"Jot something down\" spellcheck=\"false\"></textarea>\n<script>\n  let timer = 0;\n  solis.storage.get().then((text) => { t.value = text; });\n  t.oninput = () => { clearTimeout(timer); timer = setTimeout(() => solis.storage.set(t.value), 400); };\n</script>",
+  "w": 280,
+  "h": 200
+}
