@@ -1,0 +1,33 @@
+name: Gallery submission
+description: Share a theme or widget layout code with the community.
+title: "Gallery: "
+labels: ["gallery"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Theme
+        - Widget layout
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: Midnight Amber
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: One or two sentences about what it looks like.
+  - type: input
+    id: code
+    attributes:
+      label: Share code
+      description: Paste the code from the app (themes start with t3theme.). No spaces or line breaks.
+    validations:
+      required: true

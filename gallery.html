@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery - Solis Code</title>
+<meta name="description" content="Community themes and widget layouts for Solis Code. Copy a share code and import it in the app.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav>
+    <a class="brand" href="./"><img src="logo.png" alt="">Solis Code</a>
+    <a href="./#download">Download</a>
+    <a href="./#features">Features</a>
+    <a href="./#changelog">Changelog</a>
+    <a href="gallery.html" aria-current="page">Gallery</a>
+  </nav>
+
+  <h1>Gallery</h1>
+  <p class="lead">Themes and widget layouts shared by the community. Copy a code, then paste it into Solis Code (Settings, Appearance, Import for themes).</p>
+  <div class="row">
+    <a class="btn" id="submit" href="https://github.com/Spxry07/Solis-releases/issues/new?template=gallery.yml">Submit yours</a>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="btn ghost small" data-filter="" aria-pressed="true">All</button>
+    <button class="btn ghost small" data-filter="Theme" aria-pressed="false">Themes</button>
+    <button class="btn ghost small" data-filter="Widget layout" aria-pressed="false">Widget layouts</button>
+  </div>
+
+  <div class="grid" id="items"><p class="empty">Loading gallery...</p></div>
+
+  <footer>
+    Entries are submitted by users as GitHub issues labeled <code>gallery</code>. Only import codes you trust. Solis Code is an unofficial fork based on the T3 Code source code (MIT) and is not affiliated with T3 Tools, Inc.
+  </footer>
+</main>
+<script>
+  const API = "https://api.github.com/repos/Spxry07/Solis-releases/issues?labels=gallery&state=open&per_page=100";
+  const MAX_CODE = 200000;
+  let entries = [];
+  let filter = "";
+
+  function parseSections(body) {
+    const out = {};
+    for (const part of (body || "").split(/^### /m).slice(1)) {
+      const nl = part.indexOf("\n");
+      const key = part.slice(0, nl).trim().toLowerCase();
+      out[key] = part.slice(nl + 1).trim();
+    }
+    return out;
+  }
+
+  function stripFence(text) {
+    return text.replace(/^```[^\n]*\n/, "").replace(/\n```$/, "").trim();
+  }
+
+  function toEntry(issue) {
+    if (issue.pull_request) return null;
+    const s = parseSections(issue.body);
+    const code = stripFence(s["share code"] || "");
+    if (!code || /\s/.test(code) || code.length > MAX_CODE) return null;
+    return {
+      type: s["type"] === "Widget layout" ? "Widget layout" : "Theme",
+      name: (s["name"] || issue.title).slice(0, 80),
+      description: (s["description"] && s["description"] !== "_No response_" ? s["description"] : "").slice(0, 300),
+      author: issue.user.login,
+      url: issue.html_url,
+      code,
+    };
+  }
+
+  function render() {
+    const root = document.getElementById("items");
+    root.replaceChildren();
+    const shown = entries.filter((e) => !filter || e.type === filter);
+    if (!shown.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nothing here yet. Be the first to submit one.";
+      root.append(p);
+      return;
+    }
+    for (const e of shown) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const h = document.createElement("h3");
+      h.textContent = e.name;
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      meta.textContent = e.type + " by ";
+      const by = document.createElement("a");
+      by.className = "link";
+      by.href = "https://github.com/" + encodeURIComponent(e.author);
+      by.textContent = e.author;
+      meta.append(by);
+      const desc = document.createElement("p");
+      desc.textContent = e.description;
+      const pre = document.createElement("pre");
+      pre.className = "code-preview";
+      pre.textContent = e.code;
+      const actions = document.createElement("div");
+      actions.className = "row";
+      actions.style.marginTop = "12px";
+      const copy = document.createElement("button");
+      copy.className = "btn small";
+      copy.textContent = "Copy code";
+      copy.addEventListener("click", () => {
+        navigator.clipboard.writeText(e.code).then(() => {
+          copy.textContent = "Copied";
+          setTimeout(() => (copy.textContent = "Copy code"), 1500);
+        }, () => {
+          copy.textContent = "Copy failed";
+        });
+      });
+      const issue = document.createElement("a");
+      issue.className = "btn ghost small";
+      issue.href = e.url;
+      issue.textContent = "Issue";
+      actions.append(copy, issue);
+      card.append(h, meta, desc, pre, actions);
+      root.append(card);
+    }
+  }
+
+  document.getElementById("tabs").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    filter = btn.dataset.filter;
+    for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b === btn));
+    render();
+  });
+
+  fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((issues) => {
+      entries = issues.map(toEntry).filter(Boolean);
+      render();
+    })
+    .catch(() => {
+      document.getElementById("items").textContent = "Could not load the gallery. Try again later.";
+    });
+</script>
+</body>
+</html>

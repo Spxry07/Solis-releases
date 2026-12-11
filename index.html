@@ -6,96 +6,109 @@
 <title>Solis Code</title>
 <meta name="description" content="Solis Code: a desktop, phone and server app for running coding agents. Downloads for Windows, Android and Linux servers.">
 <link rel="icon" href="logo.png">
-<style>
-  :root {
-    --bg: #fbfaf7; --fg: #1d1b18; --muted: #6b665d; --card: #ffffff; --line: #e7e2d8;
-    --accent: #e07a1f; --accent-fg: #ffffff; --code: #f3efe6;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #12110f; --fg: #f1ede6; --muted: #a39d92; --card: #1b1a17; --line: #2c2a25;
-      --accent: #f0913a; --accent-fg: #1a1208; --code: #22201c; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 56px 16px 40px; }
-  header { display: flex; align-items: center; gap: 16px; }
-  header img { width: 64px; height: 64px; border-radius: 14px; }
-  h1 { font-size: 2.2rem; margin: 0; letter-spacing: -0.02em; }
-  .tag { color: var(--muted); margin: 4px 0 0; }
-  .version { color: var(--muted); font-size: .9rem; margin-top: 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
-  .card p { color: var(--muted); margin: 0 0 14px; font-size: .93rem; }
-  a.btn { display: inline-block; background: var(--accent); color: var(--accent-fg); text-decoration: none;
-    font-weight: 600; padding: 9px 14px; border-radius: 10px; }
-  a.link { color: var(--accent); }
-  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
-    overflow-x: auto; font-size: .85rem; margin: 0; white-space: pre-wrap; word-break: break-all; }
-  ul.features { padding-left: 1.1rem; color: var(--fg); }
-  ul.features li { margin: 4px 0; }
-  footer { color: var(--muted); font-size: .82rem; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header>
-    <img src="logo.png" alt="">
-    <div>
-      <h1>Solis Code</h1>
-      <p class="tag">Run Claude, Codex and other coding agents from your desktop, your phone and your own servers.</p>
-    </div>
-  </header>
+  <nav>
+    <a class="brand" href="./"><img src="logo.png" alt="">Solis Code</a>
+    <a href="#download" aria-current="page">Download</a>
+    <a href="#features">Features</a>
+    <a href="#changelog">Changelog</a>
+    <a href="gallery.html">Gallery</a>
+  </nav>
 
-  <p class="version" id="version">Latest release</p>
+  <section class="hero">
+    <h1>Run every coding agent<br>from one place.</h1>
+    <p class="lead">Solis Code runs Claude, Codex and other coding agents from your desktop, your phone and your own servers. Sign in with Discord and reach all of them from anywhere.</p>
+    <p class="version" id="version">Latest release</p>
+    <div class="row">
+      <a class="btn" id="win" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download for Windows</a>
+      <a class="btn ghost" id="apk" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download APK</a>
+    </div>
+  </section>
+
+  <h2 id="download">Download</h2>
   <div class="grid">
     <div class="card">
-      <h2>Windows</h2>
-      <p>Installer for x64 PCs. Updates itself after install. Unsigned, so SmartScreen may warn on first run.</p>
-      <a class="btn" id="win" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download for Windows</a>
+      <h3>Windows</h3>
+      <p>Installer for your PC. Updates itself after install. Unsigned, so SmartScreen may warn on first run.</p>
+      <div class="row">
+        <a class="btn small" id="win-x64" href="https://github.com/Spxry07/Solis-releases/releases/latest">x64</a>
+        <a class="btn small ghost" id="win-arm64" href="https://github.com/Spxry07/Solis-releases/releases/latest">ARM64</a>
+      </div>
     </div>
     <div class="card">
-      <h2>Android</h2>
+      <h3>Android</h3>
       <p>Open the APK on your phone to install. Sign in with Discord to reach your computers from anywhere.</p>
-      <a class="btn" id="apk" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download APK</a>
+      <a class="btn small" id="apk-card" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download APK</a>
     </div>
     <div class="card">
-      <h2>Linux / VPS server</h2>
+      <h3>Linux / VPS server</h3>
       <p>Install the server, run it as a service, then link it with <code>t3 connect login</code>.</p>
       <pre>curl -fsSL https://github.com/Spxry07/Solis-releases/releases/latest/download/install.sh | sh
 t3 service install</pre>
     </div>
   </div>
 
-  <h2 style="margin-top:36px;font-size:1.2rem">What's inside</h2>
+  <h2 id="features">What's inside</h2>
   <ul class="features">
-    <li>Solis Connect: sign in with Discord and reach every linked computer from the app or your phone. Free, with no account data stored.</li>
-    <li>Floating and docked widgets, user-made widgets and a widget gallery.</li>
-    <li>Solis Search: fast, ranked code search tools for agents.</li>
-    <li>Use your Claude skills, commands and MCP servers with other providers.</li>
-    <li>Built-in file sync between your server and your laptop.</li>
-    <li>Mini-player, automations, prompt chains, prompt library and model compare.</li>
+    <li><strong>Solis Connect</strong><span>Sign in with Discord and reach every linked computer from the app or your phone. Free, with no account data stored.</span></li>
+    <li><strong>Widgets</strong><span>Floating and docked widgets, user-made widgets, layout presets and a widget gallery.</span></li>
+    <li><strong>Themes</strong><span>Edit colors and CSS, then share a theme as a single code.</span></li>
+    <li><strong>Solis Search</strong><span>Fast, ranked code search tools for agents.</span></li>
+    <li><strong>Your Claude setup everywhere</strong><span>Use your Claude skills, commands and MCP servers with other providers.</span></li>
+    <li><strong>File sync</strong><span>Built-in sync between your server and your laptop.</span></li>
+    <li><strong>Automation</strong><span>Automations, prompt chains, a prompt library and model compare.</span></li>
+    <li><strong>Mini-player</strong><span>A small always-on-top window to keep an eye on running agents.</span></li>
   </ul>
 
-  <p><a class="link" href="https://github.com/Spxry07/Solis-releases/releases">All releases</a></p>
+  <h2 id="changelog">Changelog</h2>
+  <div id="changelog-list"><p class="empty">Loading releases...</p></div>
+  <p><a class="link" href="https://github.com/Spxry07/Solis-releases/releases">All releases on GitHub</a></p>
 
   <footer>
     Solis Code is an unofficial fork based on the T3 Code source code (MIT). It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. Published by Spxry Studios.
   </footer>
 </main>
 <script>
-  fetch("https://api.github.com/repos/Spxry07/Solis-releases/releases/latest")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((release) => {
-      if (!release) return;
-      document.getElementById("version").textContent = "Latest release: " + release.tag_name;
-      for (const asset of release.assets || []) {
-        if (/x64\.exe$/.test(asset.name)) document.getElementById("win").href = asset.browser_download_url;
-        if (/\.apk$/.test(asset.name)) document.getElementById("apk").href = asset.browser_download_url;
+  const API = "https://api.github.com/repos/Spxry07/Solis-releases/releases?per_page=6";
+  function setHref(ids, url) {
+    for (const id of ids) document.getElementById(id).href = url;
+  }
+  fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((releases) => {
+      const published = releases.filter((r) => !r.draft);
+      const latest = published.find((r) => !r.prerelease) || published[0];
+      if (latest) {
+        document.getElementById("version").textContent = "Latest release: " + latest.tag_name;
+        for (const asset of latest.assets || []) {
+          if (/x64\.exe$/.test(asset.name)) setHref(["win", "win-x64"], asset.browser_download_url);
+          if (/arm64\.exe$/.test(asset.name)) setHref(["win-arm64"], asset.browser_download_url);
+          if (/\.apk$/.test(asset.name)) setHref(["apk", "apk-card"], asset.browser_download_url);
+        }
       }
+      const list = document.getElementById("changelog-list");
+      list.replaceChildren();
+      for (const release of published) {
+        const wrap = document.createElement("div");
+        wrap.className = "release";
+        const title = document.createElement("h3");
+        title.textContent = release.name || release.tag_name;
+        const date = document.createElement("span");
+        date.textContent = new Date(release.published_at).toLocaleDateString();
+        title.append(date);
+        const body = document.createElement("pre");
+        body.textContent = (release.body || "No notes.").trim();
+        wrap.append(title, body);
+        list.append(wrap);
+      }
+      if (!published.length) list.textContent = "No releases yet.";
     })
-    .catch(() => {});
+    .catch(() => {
+      document.getElementById("changelog-list").innerHTML = '<p class="empty">Could not load releases. See <a class="link" href="https://github.com/Spxry07/Solis-releases/releases">GitHub</a>.</p>';
+    });
 </script>
 </body>
 </html>

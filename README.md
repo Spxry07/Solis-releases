@@ -8,4 +8,6 @@ Installers and update files for **Solis Code**. Website: https://spxry07.github.
 - **Linux / VPS server:** `curl -fsSL https://github.com/Spxry07/Solis-releases/releases/latest/download/install.sh | sh`, then `t3 service install` and `t3 connect login`.
 - **Android:** when a release carries an `.apk`, download it on your phone and open it to install.
 
+Community themes and widget layouts: [gallery](https://spxry07.github.io/Solis-releases/gallery.html).
+
 Solis Code is an unofficial fork based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. Published by Spxry Studios.
