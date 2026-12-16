@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "mods": [
+    {
+      "id": "neon-pack",
+      "name": "Neon Pack",
+      "version": "1.0.0",
+      "description": "A dark neon theme with glowing accents, a clock widget and a prompt for tightening code.",
+      "author": "Solis Code",
+      "file": "neon-pack.solis-mod.json",
+      "parts": ["theme", "css", "widgets", "prompts"],
+      "icon": "🌃"
+    },
+    {
+      "id": "focus-writer",
+      "name": "Focus Writer",
+      "version": "1.0.0",
+      "description": "A calm light theme with a serif reading font, plus prompts and a chain for drafting and editing prose.",
+      "author": "Solis Code",
+      "file": "focus-writer.solis-mod.json",
+      "parts": ["theme", "css", "prompts", "promptChains", "threadTemplates"],
+      "icon": "✍️"
+    },
+    {
+      "id": "review-kit",
+      "name": "Review Kit",
+      "version": "1.1.0",
+      "description": "Prompts, a chain and a thread template for careful code review, a /review-diff command, a reviewer agent, a terse answer style and a status line, plus a checklist widget.",
+      "author": "Solis Code",
+      "file": "review-kit.solis-mod.json",
+      "parts": [
+        "widgets",
+        "prompts",
+        "promptChains",
+        "threadTemplates",
+        "commands",
+        "agents",
+        "answerStyles",
+        "statusLine"
+      ],
+      "icon": "🔍"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "focus-writer",
+  "name": "Focus Writer",
+  "version": "1.0.0",
+  "author": "Solis Code",
+  "description": "A calm light theme with a serif reading font, plus prompts and a chain for drafting and editing prose.",
+  "icon": "✍️",
+  "parts": {
+    "theme": {
+      "name": "Paper",
+      "appearance": "light",
+      "canvas": "#faf7f0",
+      "accent": "#8a5a2b",
+      "colors": {
+        "text": "#2b2118"
+      }
+    },
+    "css": "/* Serif body text in the conversation */\n[data-message-role=\"assistant\"] p { font-family: Georgia, 'Times New Roman', serif; line-height: 1.7; }\n",
+    "prompts": [
+      {
+        "id": "outline",
+        "name": "Outline first",
+        "text": "Before writing anything, give me a five-point outline of the piece and ask me one question about the audience.",
+        "tags": ["writing"],
+        "pinned": true
+      },
+      {
+        "id": "plain",
+        "name": "Say it plainly",
+        "text": "Rewrite the text below in plain language. Short sentences, no jargon, same meaning.",
+        "tags": ["writing", "edit"],
+        "pinned": false
+      }
+    ],
+    "promptChains": [
+      {
+        "id": "draft-edit-proof",
+        "name": "Draft, edit, proofread",
+        "steps": [
+          "Write a first draft of what I describe. Do not worry about polish.",
+          "Now edit the draft for structure: cut repetition and tighten the opening and ending.",
+          "Finally proofread it line by line and list every change you made."
+        ]
+      }
+    ],
+    "threadTemplates": [
+      {
+        "id": "blog-post",
+        "name": "Blog post",
+        "prompt": "I want to write a blog post. Ask me what it is about, who reads it and how long it should be, then propose an outline."
+      }
+    ]
+  }
+}
