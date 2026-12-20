@@ -29,10 +29,11 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            rust_target: aarch64-apple-darwin
           - arch: x64
-            runner: macos-15-intel
-    runs-on: ${{ matrix.runner }}
+            rust_target: x86_64-apple-darwin
+    # The speech helper needs the macOS 26 SDK; x64 cross-builds on Apple Silicon like upstream.
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       # Sparse checkout skips the vendored .repos tree, whose orphaned gitlinks break checkout.
@@ -59,6 +60,16 @@ jobs:
 
       - name: Install
         run: vp install
+
+      - name: Ensure Rosetta for x64 bytecode generation
+        if: matrix.arch == 'x64'
+        run: |
+          if ! /usr/bin/arch -x86_64 /usr/bin/true; then
+            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+          fi
+
+      - name: Add Rust target
+        run: rustup target add ${{ matrix.rust_target }}
 
       - name: Build DMG
         env:
