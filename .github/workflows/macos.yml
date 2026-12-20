@@ -1,0 +1,88 @@
+# Solis Code for macOS: unsigned DMGs for Apple Silicon and Intel, attached to an existing release.
+#
+#   gh workflow run macos.yml --repo Spxry07/Solis-releases -f tag=v0.5.10
+#
+# Runs here because this repository is public, so GitHub's macOS runners are free.
+# The source lives in the private Spxry07/Solis repository; SOLIS_SOURCE_TOKEN reads it.
+name: Solis Code macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach to, e.g. v0.5.10"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: solis-macos-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    steps:
+      # Sparse checkout skips the vendored .repos tree, whose orphaned gitlinks break checkout.
+      - name: Fetch source
+        env:
+          TOKEN: ${{ secrets.SOLIS_SOURCE_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then echo "SOLIS_SOURCE_TOKEN is not set" >&2; exit 1; fi
+          git init -q .
+          git fetch -q --no-tags --depth=1 "https://x-access-token:${TOKEN}@github.com/Spxry07/Solis.git" "refs/tags/${TAG}"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git checkout -q --detach FETCH_HEAD
+          git log --oneline -1
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install
+        run: vp install
+
+      - name: Build DMG
+        env:
+          T3CODE_DESKTOP_VERSION: ${{ inputs.tag }}
+          T3CODE_DESKTOP_SIGNED: "false"
+          T3CODE_DESKTOP_UPDATE_REPOSITORY: Spxry07/Solis-releases
+          T3CODE_DESKTOP_OUTPUT_DIR: ${{ runner.temp }}/solis-out
+        run: |
+          set -euo pipefail
+          export T3CODE_DESKTOP_VERSION="${T3CODE_DESKTOP_VERSION#v}"
+          vp exec node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch ${{ matrix.arch }}
+
+      - name: Attach DMG to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          dmgs=("${{ runner.temp }}"/solis-out/*.dmg)
+          if [ "${#dmgs[@]}" -eq 0 ]; then
+            echo "No DMG was produced" >&2
+            ls -la "${{ runner.temp }}/solis-out" >&2 || true
+            exit 1
+          fi
+          ls -la "${dmgs[@]}"
+          gh release upload "$TAG" "${dmgs[@]}" --clobber --repo "$GITHUB_REPOSITORY"
