@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solis Code</title>
+<meta name="description" content="Solis Code: a desktop, phone and server app for running coding agents. Downloads for Windows, Android and Linux servers.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav>
+    <a class="brand" href="./"><img src="logo.png" alt="">Solis Code</a>
+    <a href="#download" aria-current="page">Download</a>
+    <a href="#features">Features</a>
+    <a href="#changelog">Changelog</a>
+    <a href="gallery.html">Gallery</a>
+  </nav>
+
+  <section class="hero">
+    <h1>Run every coding agent<br>from one place.</h1>
+    <p class="lead">Solis Code runs Claude, Codex and other coding agents from your desktop, your phone and your own servers. Sign in with Discord and reach all of them from anywhere.</p>
+    <p class="version" id="version">Latest release</p>
+    <div class="row">
+      <a class="btn" id="win" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download for Windows</a>
+      <a class="btn ghost" id="apk" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download APK</a>
+    </div>
+  </section>
+
+  <h2 id="download">Download</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Windows</h3>
+      <p>Installer for your PC. The installed app updates itself. Unsigned, so SmartScreen may warn on first run.</p>
+      <div class="row">
+        <a class="btn small" id="win-x64" href="https://github.com/Spxry07/Solis-releases/releases/latest">Installer</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Android</h3>
+      <p>Open the APK on your phone to install. Sign in with Discord to reach your computers from anywhere. There is no iPhone app yet.</p>
+      <a class="btn small" id="apk-card" href="https://github.com/Spxry07/Solis-releases/releases/latest">Download APK</a>
+    </div>
+    <div class="card">
+      <h3>Linux / VPS server</h3>
+      <p>Install the server, run it as a service, then link it with <code>solis connect login</code>.</p>
+      <pre>curl -fsSL https://github.com/Spxry07/Solis-releases/releases/download/app-files/install.sh | sh
+solis service install</pre>
+    </div>
+  </div>
+
+  <h2 id="features">What's inside</h2>
+  <ul class="features">
+    <li><strong>Every agent, one list</strong><span>Claude Code, Codex, OpenCode, Cursor and more, on this computer and on your servers.</span></li>
+    <li><strong>Sub-sessions</strong><span>Agents that work side by side and answer each other.</span></li>
+    <li><strong>One task list</strong><span>Send several messages at once. Each becomes a task and all of them get done.</span></li>
+    <li><strong>Bring your chats</strong><span>Imports from Claude Code, Codex, OpenCode, Cursor, Gemini CLI and ten more, and from ChatGPT and Claude export files.</span></li>
+    <li><strong>Usage with a pace mark</strong><span>See how much of each limit is used and whether it will last.</span></li>
+    <li><strong>Bots</strong><span>Agents with a job that check in by themselves.</span></li>
+    <li><strong>Widgets, themes and mods</strong><span>Put what you want in the side bar and make the look your own.</span></li>
+    <li><strong>Small and fast</strong><span>Server and Windows app written in Rust, without Electron.</span></li>
+  </ul>
+
+  <h2 id="changelog">Changelog</h2>
+  <div id="changelog-list"><p class="empty">Loading releases...</p></div>
+  <p><a class="link" href="https://github.com/Spxry07/Solis-releases/releases">All releases on GitHub</a></p>
+
+  <footer>
+    Published by Spxry Studios. Third-party licences ship with the app.
+  </footer>
+</main>
+<script>
+  const API = "https://api.github.com/repos/Spxry07/Solis-releases/releases?per_page=6";
+  function setHref(ids, url) {
+    for (const id of ids) document.getElementById(id).href = url;
+  }
+  fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((releases) => {
+      const published = releases.filter((r) => !r.draft && r.tag_name !== "app-files");
+      const latest = published.find((r) => !r.prerelease) || published[0];
+      if (latest) {
+        document.getElementById("version").textContent = "Latest release: " + latest.tag_name;
+        for (const asset of latest.assets || []) {
+          if (/\.exe$/.test(asset.name)) setHref(["win", "win-x64"], asset.browser_download_url);
+          if (/\.apk$/.test(asset.name)) setHref(["apk", "apk-card"], asset.browser_download_url);
+        }
+      }
+      const list = document.getElementById("changelog-list");
+      list.replaceChildren();
+      for (const release of published) {
+        const wrap = document.createElement("div");
+        wrap.className = "release";
+        const title = document.createElement("h3");
+        title.textContent = release.name || release.tag_name;
+        const date = document.createElement("span");
+        date.textContent = new Date(release.published_at).toLocaleDateString();
+        title.append(date);
+        const body = document.createElement("pre");
+        body.textContent = (release.body || "No notes.").trim();
+        wrap.append(title, body);
+        list.append(wrap);
+      }
+      if (!published.length) list.textContent = "No releases yet.";
+    })
+    .catch(() => {
+      document.getElementById("changelog-list").innerHTML = '<p class="empty">Could not load releases. See <a class="link" href="https://github.com/Spxry07/Solis-releases/releases">GitHub</a>.</p>';
+    });
+</script>
+</body>
+</html>

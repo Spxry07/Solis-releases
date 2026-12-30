@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "id": "review-kit",
+  "name": "Review Kit",
+  "version": "1.1.0",
+  "author": "Solis Code",
+  "description": "Prompts, a chain, a thread template, a /review-diff command, a reviewer agent profile, a terse answer style and a status line for careful code review, plus a checklist widget to keep track of findings.",
+  "icon": "🔍",
+  "parts": {
+    "widgets": [
+      {
+        "id": "review-checklist",
+        "name": "Review checklist",
+        "html": "<div id=\"app\"><div id=\"row\"><input id=\"in\" placeholder=\"Add a task\" maxlength=\"120\"><button id=\"add\">Add</button></div><ul id=\"list\"></ul></div>\n<style>\n  html,body{margin:0;height:100%;background:transparent;color:var(--foreground,#e8e8e8);font-family:system-ui,sans-serif;font-size:13px}\n  #app{display:flex;flex-direction:column;height:100%;padding:8px;gap:8px;box-sizing:border-box}\n  #row{display:flex;gap:6px}\n  #in{flex:1;min-width:0;padding:5px 8px;border-radius:6px;border:1px solid #8884;background:transparent;color:inherit}\n  button{padding:5px 10px;border-radius:6px;border:1px solid #8884;background:#8882;color:inherit;cursor:pointer}\n  ul{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px}\n  li{display:flex;align-items:center;gap:6px}\n  li.done span{text-decoration:line-through;opacity:.55}\n  li span{flex:1;min-width:0;overflow-wrap:anywhere}\n</style>\n<script>\n  let tasks=[];\n  const list=document.getElementById('list'), input=document.getElementById('in');\n  function save(){solis.storage.set(JSON.stringify(tasks))}\n  function render(){\n    list.textContent='';\n    tasks.forEach((task,i)=>{\n      const li=document.createElement('li'); if(task.done) li.className='done';\n      const box=document.createElement('input'); box.type='checkbox'; box.checked=task.done;\n      box.onchange=()=>{task.done=box.checked;save();render()};\n      const text=document.createElement('span'); text.textContent=task.text;\n      const del=document.createElement('button'); del.textContent='×'; del.setAttribute('aria-label','Remove');\n      del.onclick=()=>{tasks.splice(i,1);save();render()};\n      li.append(box,text,del); list.append(li);\n    });\n  }\n  function add(){const v=input.value.trim(); if(!v) return; tasks.push({text:v,done:false}); input.value=''; save(); render();}\n  document.getElementById('add').onclick=add;\n  input.onkeydown=e=>{if(e.key==='Enter') add()};\n  solis.storage.get().then(text=>{try{const v=JSON.parse(text||'[]'); tasks=Array.isArray(v)?v:[]}catch(e){tasks=[]} render();});\n</script>",
+        "network": false,
+        "w": 300,
+        "h": 260
+      }
+    ],
+    "prompts": [
+      {
+        "id": "review-diff",
+        "name": "Review my diff",
+        "text": "Review the current diff. List bugs first, then risky assumptions, then style. Quote the line for each finding and say how sure you are.",
+        "tags": ["review"],
+        "pinned": true
+      },
+      {
+        "id": "security-pass",
+        "name": "Security pass",
+        "text": "Look at the current changes only for security problems: injection, unsafe file or network access, secrets, missing checks. If there are none, say so.",
+        "tags": ["review", "security"],
+        "pinned": false
+      },
+      {
+        "id": "test-plan",
+        "name": "Test plan",
+        "text": "Propose the smallest set of tests that would catch a regression in these changes. Name each test and what it asserts.",
+        "tags": ["review", "tests"],
+        "pinned": false
+      }
+    ],
+    "promptChains": [
+      {
+        "id": "full-review",
+        "name": "Full review",
+        "steps": [
+          "Summarize what the current changes do in five lines.",
+          "Review them for bugs and risky assumptions. Quote the lines.",
+          "Now list the tests that are missing, and write the most important one."
+        ]
+      }
+    ],
+    "threadTemplates": [
+      {
+        "id": "review-pr",
+        "name": "Review a pull request",
+        "prompt": "I will paste a pull request link. Read the diff and review it: bugs first, then risks, then style."
+      }
+    ],
+    "commands": [
+      {
+        "id": "review-diff",
+        "name": "review-diff",
+        "description": "Review the current changes, optionally focused on one area",
+        "argumentHint": "[focus]",
+        "body": "Review the current diff. Focus on: $ARGUMENTS\nList bugs first, then risky assumptions, then style. Quote the line for each finding and say how sure you are."
+      }
+    ],
+    "agents": [
+      {
+        "id": "reviewer",
+        "name": "Reviewer",
+        "icon": "🔍",
+        "color": "#e5a50a",
+        "instanceId": "",
+        "model": "",
+        "effort": "",
+        "instructions": "You are a careful code reviewer. Read before you judge, quote the line for every finding, rank findings by severity, and never edit files unless asked.",
+        "permissionMode": "inherit"
+      }
+    ],
+    "answerStyles": [
+      {
+        "id": "review-notes",
+        "name": "Review notes",
+        "description": "Findings as a short ranked list",
+        "instructions": "Answer as a ranked list of findings. One line each: severity, file and line, the problem. No introduction and no summary unless asked."
+      }
+    ],
+    "statusLine": {
+      "enabled": true,
+      "separator": "·",
+      "blocks": [
+        {
+          "id": "model",
+          "kind": "model",
+          "options": {}
+        },
+        {
+          "id": "branch",
+          "kind": "branch",
+          "options": {}
+        },
+        {
+          "id": "dirty",
+          "kind": "dirtyFiles",
+          "options": {}
+        },
+        {
+          "id": "context",
+          "kind": "contextUsed",
+          "options": {
+            "warnAbovePercent": 80
+          }
+        }
+      ]
+    }
+  }
+}

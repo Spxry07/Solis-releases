@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "neon-pack",
+  "name": "Neon Pack",
+  "version": "1.0.0",
+  "author": "Solis Code",
+  "description": "A dark neon theme with glowing accents, a clock widget and a prompt for tightening code.",
+  "icon": "🌃",
+  "parts": {
+    "theme": {
+      "name": "Neon Night",
+      "appearance": "dark",
+      "canvas": "#0b0b14",
+      "accent": "#ff2bd6",
+      "colors": {
+        "text": "#f5f5ff"
+      }
+    },
+    "css": "/* Soft glow on the focused composer */\n[data-slot=\"composer\"]:focus-within { box-shadow: 0 0 0 1px #ff2bd6, 0 0 24px #ff2bd655; }\n",
+    "widgets": [
+      {
+        "id": "neon-clock",
+        "name": "Neon clock",
+        "html": "<div id=\"c\"><div id=\"t\"></div><div id=\"d\"></div></div>\n<style>\n  html,body{margin:0;height:100%;background:transparent;color:var(--foreground,#f5f5ff);font-family:system-ui,sans-serif}\n  #c{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}\n  #t{font-size:44px;font-weight:700;letter-spacing:.04em;text-shadow:0 0 18px #ff2bd6}\n  #d{font-size:13px;opacity:.7}\n</style>\n<script>\n  const t=document.getElementById('t'), d=document.getElementById('d');\n  function tick(){const n=new Date();t.textContent=n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});d.textContent=n.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});}\n  tick();setInterval(tick,15000);\n</script>",
+        "network": false,
+        "w": 280,
+        "h": 140
+      }
+    ],
+    "prompts": [
+      {
+        "id": "tighten",
+        "name": "Tighten this code",
+        "text": "Tighten the code I just showed you: remove dead branches and duplicated logic, keep behavior identical, and explain each change in one line.",
+        "tags": ["refactor"],
+        "pinned": true
+      }
+    ]
+  }
+}
