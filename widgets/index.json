@@ -20,7 +20,7 @@
     {
       "id": "agent-pulse",
       "name": "Agent Pulse",
-      "description": "Running agents and pending approvals at a glance, with the open thread.",
+      "description": "Running agents and pending approvals at a glance. With internet access it also names the open thread.",
       "author": "Solis",
       "file": "agent-pulse.solis-widget.json",
       "needsInternet": false
